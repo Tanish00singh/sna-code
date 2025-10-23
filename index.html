@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Walktrap Community Detection</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Walktrap Community Detection Visualization</h1>
+
+    <section class="code-section">
+      <h2>Python Code</h2>
+      <pre><code>
+from igraph import Graph, plot
+import matplotlib.pyplot as plt
+
+# Step 1: Create a larger graph (13 nodes)
+edges = [
+    (0,1),(1,2),(2,3),(3,0),
+    (4,5),(5,6),(6,7),(7,4),
+    (8,9),(9,10),(10,8),
+    (11,12),
+    (2,4),(6,8),(10,11)
+]
+g = Graph(edges=edges)
+g.vs["label"] = [str(i) for i in range(g.vcount())]
+
+# Step 2: Plot initial graph
+layout = g.layout("fr")
+fig, ax = plt.subplots(figsize=(8,6))
+plot(g, layout=layout, vertex_size=30, vertex_label=g.vs["label"],
+     vertex_label_size=14, edge_width=2, vertex_color="#A0CBE2",
+     bbox=(500, 500), margin=40, target=ax)
+plt.title("Initial Graph (No Communities)", fontsize=14)
+plt.show()
+
+# Step 3: Apply Walktrap
+walktrap = g.community_walktrap(steps=4)
+clusters = walktrap.as_clustering()
+
+print("✅ Number of communities:", len(clusters))
+for i, cluster in enumerate(clusters):
+    print(f"Community {i+1}: {cluster}")
+
+# Step 4: Assign colors
+import matplotlib.cm as cm
+import numpy as np
+num_communities = len(clusters)
+color_map = cm.get_cmap('tab20', num_communities)
+g.vs["color"] = [color_map(clusters.membership[i]) for i in range(len(clusters.membership))]
+
+# Step 5: Plot final graph
+fig, ax = plt.subplots(figsize=(8,6))
+plot(g, layout=layout, vertex_size=30, vertex_label=g.vs["label"],
+     vertex_label_size=14, edge_width=2, vertex_color=g.vs["color"],
+     bbox=(500, 500), margin=40, target=ax)
+plt.title("Graph After Walktrap Community Detection", fontsize=14)
+plt.show()
+      </code></pre>
+    </section>
+
+    <section class="output-section">
+      <h2>Output Visualization</h2>
+      <div class="images">
+        <div class="img-card">
+          <h3>Initial Graph</h3>
+          <img src="initial_graph.png" alt="Initial Graph">
+        </div>
+        <div class="img-card">
+          <h3>Graph After Walktrap</h3>
+          <img src="final_graph.png" alt="Final Graph">
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <p>Created by Tanish • Walktrap Demo</p>
+  </footer>
+</body>
+</html>
